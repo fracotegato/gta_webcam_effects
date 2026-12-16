@@ -29,7 +29,17 @@ def main(argv=None):
     return code
 
 
+def _report_mode(mode) -> None:
+    """Tell the hub's panel which mode is running (no-op outside the hub)."""
+    try:
+        import hub_status
+    except ImportError:
+        return
+    hub_status.report_mode(mode)
+
+
 def run_effect(effect, session, options):
+    _report_mode(effect)
     if effect == 'wasted':
         from webcam_wasted import run_wasted_webcam
         return run_wasted_webcam(open_camera, session=session, **options)
