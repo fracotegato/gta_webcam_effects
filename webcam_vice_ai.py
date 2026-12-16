@@ -25,7 +25,7 @@ def load_config():
     root.withdraw()
     try:
         key = simpledialog.askstring('VICE MODE - OpenAI',
-            'Inserisci la tua API key OpenAI. Lo scatto verra inviato premendo SPAZIO.',
+            'Enter your OpenAI API key. The shot is sent when you press SPACE.',
             show='*', parent=root)
     finally:
         root.destroy()
@@ -47,8 +47,8 @@ def run_vice_webcam(camera_opener, *, width=960, height=540, fps=30, session=Non
         effect = ViceEffect(width, height, job)
         capture, pending, virtual = open_io(
             session, camera_opener, resources, width, height, fps,
-            'Non riesco ad avviare OBS Virtual Camera. Disattiva la sua '
-            'Virtual Camera in OBS e chiudi altre istanze del programma.')
+            'Cannot start OBS Virtual Camera. Stop its '
+            'Virtual Camera in OBS and close other instances of the program.')
         resources.callback(cv2.destroyAllWindows)
         cv2.namedWindow(title, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(title, width, height)
@@ -57,7 +57,7 @@ def run_vice_webcam(camera_opener, *, width=960, height=540, fps=30, session=Non
         cv2.setMouseCallback(title, mirror.on_mouse)
         pacer, stats = FramePacer(fps), VideoStats(title)
         fullscreen, failures = False, 0
-        print('[VICE AI] SPAZIO: scatta e invia a OpenAI; R: webcam/annulla; M: flip; F: fullscreen; Q/ESC: esci.')
+        print('[VICE AI] SPACE: shoot and send to OpenAI; R: webcam/cancel; M: flip; F: fullscreen; Q/ESC: quit.')
         while True:
             before = time.perf_counter()
             if pending is not None:
@@ -67,7 +67,7 @@ def run_vice_webcam(camera_opener, *, width=960, height=540, fps=30, session=Non
             if not ok or frame is None or not frame.size:
                 failures += 1
                 if failures >= 30:
-                    raise RuntimeError('La webcam ha smesso di inviare fotogrammi.')
+                    raise RuntimeError('The webcam stopped sending frames.')
                 time.sleep(.03)
                 continue
             failures = 0

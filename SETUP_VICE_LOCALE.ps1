@@ -13,23 +13,23 @@ $env:UV_CACHE_DIR = Join-Path $localRoot 'uv-cache'
 $env:HF_HUB_DISABLE_TELEMETRY = '1'
 $env:HF_HUB_DISABLE_IMPLICIT_TOKEN = '1'
 uv python install 3.10.22 --install-dir (Join-Path $localRoot 'python')
-if ($LASTEXITCODE -ne 0) { throw 'Download Python non riuscito.' }
+if ($LASTEXITCODE -ne 0) { throw 'Python download failed.' }
 $pythonBase = Join-Path $localRoot 'python\cpython-3.10.22-windows-x86_64-none\python.exe'
 $python = Join-Path $localRoot 'venv\Scripts\python.exe'
 if (!(Test-Path -LiteralPath $python)) {
     uv venv (Join-Path $localRoot 'venv') --python $pythonBase
-    if ($LASTEXITCODE -ne 0) { throw 'Creazione virtualenv non riuscita.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Virtualenv creation failed.' }
 }
 if (!(Test-Path -LiteralPath $upstream)) {
     git clone --no-checkout https://github.com/cumulo-autumn/StreamDiffusion.git $upstream
-    if ($LASTEXITCODE -ne 0) { throw 'Download StreamDiffusion non riuscito.' }
+    if ($LASTEXITCODE -ne 0) { throw 'StreamDiffusion download failed.' }
     git -C $upstream checkout --detach $revision
-    if ($LASTEXITCODE -ne 0) { throw 'Revisione StreamDiffusion non disponibile.' }
+    if ($LASTEXITCODE -ne 0) { throw 'StreamDiffusion revision not available.' }
 }
 $actual = git -C $upstream rev-parse HEAD
-if ($actual -ne $revision) { throw 'Revisione StreamDiffusion diversa da quella verificata.' }
+if ($actual -ne $revision) { throw 'StreamDiffusion revision differs from the verified one.' }
 uv pip install --python $python --index https://download.pytorch.org/whl/cu118 --index-strategy unsafe-best-match -r (Join-Path $appRoot 'requirements-vice-local.txt')
-if ($LASTEXITCODE -ne 0) { throw 'Installazione librerie locali non riuscita.' }
+if ($LASTEXITCODE -ne 0) { throw 'Local library installation failed.' }
 & $python -B (Join-Path $appRoot 'benchmark_vice_local.py') --runtime-root $localRoot --input (Join-Path $appRoot 'assets\benchmark_input.jpg') --output (Join-Path $localRoot 'benchmark') --download
-if ($LASTEXITCODE -ne 0) { throw 'Download modello o benchmark non riuscito.' }
-Write-Output 'Setup completato. Avvia gta.py e scegli 4 - VICE Locale.'
+if ($LASTEXITCODE -ne 0) { throw 'Model download or benchmark failed.' }
+Write-Output 'Setup complete. Run gta.py and choose 4 - VICE Local.'

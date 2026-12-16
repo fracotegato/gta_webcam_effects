@@ -21,14 +21,14 @@ def open_camera(index=0):
     backends = (
         ("DirectShow", cv2.CAP_DSHOW),
         ("Media Foundation", cv2.CAP_MSMF),
-        ("automatico", cv2.CAP_ANY),
+        ("automatic", cv2.CAP_ANY),
     )
     attempts = []
 
     for backend_name, backend in backends:
         cap = cv2.VideoCapture(index, backend)
         if not cap.isOpened():
-            attempts.append(f"{backend_name}: non disponibile")
+            attempts.append(f"{backend_name}: not available")
             cap.release()
             continue
 
@@ -47,16 +47,16 @@ def open_camera(index=0):
             if ok and frame is not None and frame.size:
                 code=int(cap.get(cv2.CAP_PROP_FOURCC))
                 codec=''.join(chr((code>>8*i)&255) for i in range(4)).strip('\x00')
-                print(f"[WEBCAM] {backend_name}: {frame.shape[1]}x{frame.shape[0]}, formato {codec or 'automatico'}")
+                print(f"[WEBCAM] {backend_name}: {frame.shape[1]}x{frame.shape[0]}, format {codec or 'automatic'}")
                 return LatestFrameCapture(cap,frame), None
             time.sleep(0.05)
 
-        attempts.append(f"{backend_name}: aperta, ma nessun frame ricevuto")
+        attempts.append(f"{backend_name}: opened, but no frame received")
         cap.release()
 
     details = "; ".join(attempts)
     raise RuntimeError(
-        "Non riesco a ricevere immagini dalla webcam. "
-        "Chiudi eventuali programmi che la stanno usando e controlla i permessi "
-        f"di Windows. Tentativi: {details}"
+        "Cannot receive images from the webcam. "
+        "Close any programs that are using it and check the Windows "
+        f"permissions. Attempts: {details}"
     )

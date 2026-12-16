@@ -52,16 +52,16 @@ class PromptPanel:
         self.pending_toggle = self.closed = False
         self.state = (False, 2)
         root = self.root
-        root.title('VICE Locale - Descrivi il tuo effetto')
+        root.title('VICE Local - Describe your effect')
         root.configure(bg='#141c28')
         root.geometry(f'660x390+{max(20, root.winfo_screenwidth()-690)}+70')
         root.minsize(560, 360)
         root.protocol('WM_DELETE_WINDOW', root.withdraw)
         content = tk.Frame(root, bg='#141c28', padx=20, pady=16)
         content.pack(fill='both', expand=True)
-        tk.Label(content, text='Cosa vuoi diventare?', font=('Segoe UI', 18, 'bold'),
+        tk.Label(content, text='What do you want to become?', font=('Segoe UI', 18, 'bold'),
                  fg='#f4f6fa', bg='#141c28', anchor='w').pack(fill='x')
-        tk.Label(content, text='Descrivi stile, personaggio o ambiente. Meglio un testo breve in inglese.',
+        tk.Label(content, text='Describe a style, character or setting. A short text in English works best.',
                  font=('Segoe UI', 10), fg='#b8c7dd', bg='#141c28', anchor='w',
                  wraplength=600, justify='left').pack(fill='x', pady=(5, 10))
         self.text = tk.Text(content, height=5, wrap='word', undo=True,
@@ -72,25 +72,25 @@ class PromptPanel:
         self.text.edit_modified(False)
         self.text.bind('<<Modified>>', self._edited)
         self.text.bind('<Return>', self._enter)
-        tk.Label(content, text='Automatico dopo una pausa di 0,65 s. Invio: applica subito. Shift+Invio: nuova riga.',
+        tk.Label(content, text='Applied automatically after a 0.65 s pause. Enter: apply now. Shift+Enter: new line.',
                  font=('Segoe UI', 9), fg='#b8c7dd', bg='#141c28', anchor='w',
                  wraplength=600, justify='left').pack(fill='x', pady=(6, 6))
         actions = tk.Frame(content, bg='#141c28')
         actions.pack(fill='x')
-        ttk.Button(actions, text='Applica', command=lambda: self._apply(force=True)).pack(side='left')
-        ttk.Button(actions, text='Ripristina GTA', command=self._restore).pack(side='left', padx=6)
-        self.toggle_button = ttk.Button(actions, text='Avvia effetto', command=self._toggle)
+        ttk.Button(actions, text='Apply', command=lambda: self._apply(force=True)).pack(side='left')
+        ttk.Button(actions, text='Restore GTA', command=self._restore).pack(side='left', padx=6)
+        self.toggle_button = ttk.Button(actions, text='Start effect', command=self._toggle)
         self.toggle_button.pack(side='right')
         self.level = ttk.Combobox(actions, state='readonly', width=13,
-                                 values=('1 - Leggera', '2 - Media', '3 - Forte'))
+                                 values=('1 - Light', '2 - Medium', '3 - Strong'))
         self.level.current(1)
         self.level.pack(side='right', padx=8)
         self.level.bind('<<ComboboxSelected>>', self._level_changed)
-        self.feedback = tk.StringVar(value='Prompt GTA iniziale. Premi Avvia effetto per iniziare.')
+        self.feedback = tk.StringVar(value='Initial GTA prompt. Press Start effect to begin.')
         tk.Label(content, textvariable=self.feedback, font=('Segoe UI', 10),
                  fg='#83e4bf', bg='#141c28', anchor='w', wraplength=600,
                  justify='left').pack(fill='x', pady=(9, 2))
-        tk.Label(content, text='SPAZIO nell\'anteprima: ON/OFF. P: riapre questo pannello. Q: esci dall\'anteprima.',
+        tk.Label(content, text='SPACE in the preview: ON/OFF. P: reopens this panel. Q: quit the preview.',
                  font=('Segoe UI', 9), fg='#b8c7dd', bg='#141c28', anchor='w',
                  wraplength=600, justify='left').pack(fill='x')
 
@@ -99,7 +99,7 @@ class PromptPanel:
             self.text.edit_modified(False)
             value = self.text.get('1.0', 'end-1c')
             self.draft.edit(value, time.monotonic())
-            self.feedback.set(f'Modifica in corso... {len(value)}/{MAX_PROMPT_LENGTH} caratteri')
+            self.feedback.set(f'Editing... {len(value)}/{MAX_PROMPT_LENGTH} characters')
 
     def _apply(self, *, force=False, now=None):
         now = time.monotonic() if now is None else now
@@ -111,8 +111,8 @@ class PromptPanel:
             return
         if prompt is not None:
             self.pending_prompt = prompt
-            self.feedback.set('Nuovo prompt impostato.' if self.state[0] else
-                              'Prompt pronto. Premi Avvia effetto per iniziare.')
+            self.feedback.set('New prompt set.' if self.state[0] else
+                              'Prompt ready. Press Start effect to begin.')
 
     def _enter(self, event):
         if event.state & 1:  # Shift+Return keeps a multiline text field.
@@ -146,10 +146,10 @@ class PromptPanel:
     def set_state(self, enabled, strength):
         if self.state != (enabled, strength):
             if enabled != self.state[0]:
-                self.feedback.set('Effetto attivo. Modifica il testo per cambiare la trasformazione.'
-                                  if enabled else 'Effetto fermo. Premi Avvia effetto per ripartire.')
+                self.feedback.set('Effect active. Edit the text to change the transformation.'
+                                  if enabled else 'Effect stopped. Press Start effect to restart.')
             self.state = enabled, strength
-            self.toggle_button.configure(text='Interrompi effetto' if enabled else 'Avvia effetto')
+            self.toggle_button.configure(text='Stop effect' if enabled else 'Start effect')
             self.level.current(strength-1)
 
     def show(self):

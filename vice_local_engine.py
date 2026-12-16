@@ -16,13 +16,13 @@ class StreamEngine:
         self.root = Path(root)
         source = self.root/'StreamDiffusion'/'src'
         if not source.is_dir():
-            raise RuntimeError('StreamDiffusion mancante. Esegui SETUP_VICE_LOCALE.ps1.')
+            raise RuntimeError('StreamDiffusion missing. Run SETUP_VICE_LOCALE.ps1.')
         sys.path.insert(0, str(source))
         import torch
         from diffusers import AutoencoderTiny, StableDiffusionPipeline
         from streamdiffusion import StreamDiffusion
         if not torch.cuda.is_available():
-            raise RuntimeError('CUDA non disponibile nel worker locale.')
+            raise RuntimeError('CUDA not available in the local worker.')
         self.torch = torch
         torch.set_num_threads(2)
         torch.backends.cuda.matmul.allow_tf32 = True
@@ -59,7 +59,7 @@ class StreamEngine:
 
     def configure(self, strength, prompt=None):
         if strength not in STRENGTHS:
-            raise ValueError('Intensita locale non valida.')
+            raise ValueError('Invalid local strength.')
         prompt = self.prompt if prompt is None else normalize_prompt(prompt)
         if strength != self.strength:
             self.stream.t_list = [STRENGTHS[strength]]

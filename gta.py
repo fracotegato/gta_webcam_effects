@@ -10,7 +10,7 @@ from video_pipeline import configure_video_processing
 def main(argv=None):
     parser = argparse.ArgumentParser(description='GTA Webcam Effects')
     parser.add_argument('--mode', choices=('wasted', 'wanted', 'vice', 'vice_local'),
-                        help='Salta il menu e avvia direttamente questo effetto.')
+                        help='Skip the menu and start this effect directly.')
     args = parser.parse_args(argv)
     configure_video_processing()
     effect = args.mode or choose_effect()

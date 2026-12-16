@@ -63,7 +63,7 @@ def run_neon_webcam(mode, camera_opener, *, width=960, height=540, fps=30, sessi
         extra = {} if session is None else {'session': session}
         return run_vice_webcam(camera_opener, width=width, height=height, fps=fps, **extra)
     if mode not in ('wanted', 'vice'):
-        raise ValueError(f'Modalita non riconosciuta: {mode}')
+        raise ValueError(f'Unrecognized mode: {mode}')
     title = 'WANTED Webcam' if mode == 'wanted' else 'VICE MODE Webcam'
     effect = WantedEffect(width, height)
     with ExitStack() as resources:
@@ -74,13 +74,13 @@ def run_neon_webcam(mode, camera_opener, *, width=960, height=540, fps=30, sessi
             try:
                 sound = VanishSound(SOUNDS[mode])
             except RuntimeError as error:
-                print(f'[{title}] Audio non disponibile: {error}')
+                print(f'[{title}] Audio not available: {error}')
         if sound is not None:
             resources.callback(sound.close)
         capture, pending, virtual = open_io(
             session, camera_opener, resources, width, height, fps,
-            'Non riesco ad avviare OBS Virtual Camera. Disattiva la sua '
-            'Virtual Camera in OBS e chiudi altre istanze del programma.')
+            'Cannot start OBS Virtual Camera. Stop its '
+            'Virtual Camera in OBS and close other instances of the program.')
         resources.callback(cv2.destroyAllWindows)
         cv2.namedWindow(title, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(title, width, height)
@@ -92,9 +92,9 @@ def run_neon_webcam(mode, camera_opener, *, width=960, height=540, fps=30, sessi
         last_submit, last_stamp = float('-inf'), -1
         mask, face_box, fullscreen, failures = None, None, False, 0
         wanted_audio_started = False
-        print(f'[{title}] SPAZIO: attiva/disattiva, R: reset, M: flip, F: fullscreen, Q/ESC: esci. '
-              'Clicca l\'anteprima per usare i tasti.')
-        print(f'[WEBCAM VIRTUALE] Attiva: {virtual.device}')
+        print(f'[{title}] SPACE: toggle, R: reset, M: flip, F: fullscreen, Q/ESC: quit. '
+              'Click the preview to use the keys.')
+        print(f'[VIRTUAL CAMERA] Active: {virtual.device}')
         while True:
             frame_started = time.perf_counter()
             if pending is not None:
@@ -104,7 +104,7 @@ def run_neon_webcam(mode, camera_opener, *, width=960, height=540, fps=30, sessi
             if not ok or frame is None or not frame.size:
                 failures += 1
                 if failures >= 30:
-                    raise RuntimeError('La webcam ha smesso di inviare fotogrammi per circa un secondo.')
+                    raise RuntimeError('The webcam stopped sending frames for about a second.')
                 time.sleep(.03)
                 continue
             failures = 0
@@ -135,11 +135,11 @@ def run_neon_webcam(mode, camera_opener, *, width=960, height=540, fps=30, sessi
                     try:
                         sound.play(loop=True)
                     except RuntimeError as error:
-                        print(f'[{title}] Audio non disponibile: {error}')
+                        print(f'[{title}] Audio not available: {error}')
                         sound = None
             virtual.send(display)
             preview = mirror.draw(display)
-            hint = 'SPAZIO: disattiva / R: reset' if effect.running else f'SPAZIO: {"WANTED" if mode == "wanted" else "VICE MODE"}'
+            hint = 'SPACE: stop / R: reset' if effect.running else f'SPACE: {"WANTED" if mode == "wanted" else "VICE MODE"}'
             cv2.putText(preview, hint, (max(3, width//60), max(13, height//18)),
                         cv2.FONT_HERSHEY_SIMPLEX, max(.25, min(.5, width/1400)), (235, 235, 245), 1, cv2.LINE_AA)
             cv2.imshow(title, preview)
@@ -161,7 +161,7 @@ def run_neon_webcam(mode, camera_opener, *, width=960, height=540, fps=30, sessi
                         try:
                             sound.play()
                         except RuntimeError as error:
-                            print(f'[{title}] Audio non disponibile: {error}')
+                            print(f'[{title}] Audio not available: {error}')
                             sound = None
             elif key == ord('r'):
                 effect.reset()

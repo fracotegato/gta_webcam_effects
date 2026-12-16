@@ -23,7 +23,7 @@ class ViceEffect:
         if self.phase == 'generating':
             return False
         if not self.job.start(frame):
-            self.message = 'Attendi la conclusione della richiesta precedente.'
+            self.message = 'Wait for the previous request to finish.'
             return False
         self.photo = self._fit(frame)
         self.artwork = self.origin = None
@@ -78,11 +78,11 @@ class ViceEffect:
 
     def status(self, now):
         if self.phase == 'generating':
-            return f'Generazione AI in corso... {max(0, int(now-self.started))} s | R: annulla'
+            return f'AI generation in progress... {max(0, int(now-self.started))} s | R: cancel'
         if self.phase == 'transition':
-            return 'Trasformazione GTA... | R: webcam'
+            return 'GTA transformation... | R: webcam'
         if self.phase == 'ready':
-            return 'VICE AI pronta | SPAZIO: nuova foto | R: webcam'
+            return 'VICE AI ready | SPACE: new photo | R: webcam'
         if self.message:
-            return self.message+' | SPAZIO: riprova'
-        return 'SPAZIO: foto e invio a OpenAI | R: reset'
+            return self.message+' | SPACE: retry'
+        return 'SPACE: photo and send to OpenAI | R: reset'

@@ -15,7 +15,7 @@ from video_pipeline import FramePacer, VideoStats
 
 
 def run_local_webcam(camera_opener, *, width=960, height=540, fps=30, session=None):
-    title = 'VICE Locale - StreamDiffusion'
+    title = 'VICE Local - StreamDiffusion'
     with ExitStack() as resources:
         panel = PromptPanel()
         resources.callback(panel.close)
@@ -23,7 +23,7 @@ def run_local_webcam(camera_opener, *, width=960, height=540, fps=30, session=No
         resources.callback(client.close)
         capture, pending, virtual = open_io(
             session, camera_opener, resources, width, height, fps,
-            'OBS Virtual Camera non disponibile. Chiudi le altre istanze.')
+            'OBS Virtual Camera not available. Close the other instances.')
         resources.callback(cv2.destroyAllWindows)
         cv2.namedWindow(title, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(title, width, height)
@@ -35,8 +35,8 @@ def run_local_webcam(camera_opener, *, width=960, height=540, fps=30, session=No
         enabled = fullscreen = False
         fade_at = None
         pacer, stats = FramePacer(fps), VideoStats(title)
-        print('[VICE LOCALE] Caricamento GPU. SPAZIO: attiva/disattiva; 1/2/3: intensita; '
-              'R: reset; M: flip; F: fullscreen; P: prompt; Q/ESC: esci. Nessuna API OpenAI.')
+        print('[VICE LOCAL] Loading GPU. SPACE: toggle; 1/2/3: strength; '
+              'R: reset; M: flip; F: fullscreen; P: prompt; Q/ESC: quit. No OpenAI API.')
         while True:
             before = time.perf_counter()
             change = panel.poll()
@@ -57,7 +57,7 @@ def run_local_webcam(camera_opener, *, width=960, height=540, fps=30, session=No
             if not ok or frame is None or not frame.size:
                 failures += 1
                 if failures >= 30:
-                    raise RuntimeError('La webcam ha smesso di inviare fotogrammi.')
+                    raise RuntimeError('The webcam stopped sending frames.')
                 time.sleep(.03)
                 continue
             failures = 0
@@ -83,15 +83,15 @@ def run_local_webcam(camera_opener, *, width=960, height=540, fps=30, session=No
             virtual.send(display)
             preview = mirror.draw(display)
             if client.error:
-                hint = 'Errore GPU. Controlla .vice-local/worker.log e riavvia.'
+                hint = 'GPU error. Check .vice-local/worker.log and restart.'
             elif not client.ready:
-                hint = 'Caricamento StreamDiffusion sulla GPU...'
+                hint = 'Loading StreamDiffusion on the GPU...'
             elif enabled and tracked is not None:
-                hint = f'Locale ON | livello {strength} | AI {tracked.inference_ms:.0f} ms | ritardo {tracked.elapsed_ms:.0f} ms'
+                hint = f'Local ON | strength {strength} | AI {tracked.inference_ms:.0f} ms | delay {tracked.elapsed_ms:.0f} ms'
             elif enabled:
-                hint = 'Generazione locale del primo frame...'
+                hint = 'Generating the first frame locally...'
             else:
-                hint = 'SPAZIO: VICE locale | 1/2/3: intensita | P: prompt'
+                hint = 'SPACE: VICE local | 1/2/3: strength | P: prompt'
             font = max(.23, min(.48, width/1400))
             cv2.putText(preview, hint, (8, max(13, height//18)), cv2.FONT_HERSHEY_SIMPLEX,
                         font, (235, 235, 245), 1, cv2.LINE_AA)

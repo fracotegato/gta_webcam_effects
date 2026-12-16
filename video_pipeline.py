@@ -36,7 +36,7 @@ class VideoStats:
         now=time.perf_counter()
         elapsed=now-self.started
         if elapsed>=3:
-            detail=f' | analisi {analysis.elapsed_ms:.0f} ms' if analysis is not None else ''
+            detail=f' | analysis {analysis.elapsed_ms:.0f} ms' if analysis is not None else ''
             print(f'[VIDEO] {self.label}: {self.frames/elapsed:.1f} FPS{detail}')
             self.started,self.frames=now,0
 
@@ -69,7 +69,7 @@ class LatestAnalysis:
     def latest(self):
         with self._condition:
             if self._error is not None:
-                raise RuntimeError(f'Analisi webcam interrotta: {self._error}') from self._error
+                raise RuntimeError(f'Webcam analysis interrupted: {self._error}') from self._error
             return self._result
 
     def _run(self):

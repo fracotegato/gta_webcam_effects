@@ -79,7 +79,7 @@ class ModeSession:
         if target is None:
             return False
         self.requested = target
-        print(f'[GTA] Cambio effetto: {current} -> {target}')
+        print(f'[GTA] Effect switch: {current} -> {target}')
         return True
 
     def take_request(self):

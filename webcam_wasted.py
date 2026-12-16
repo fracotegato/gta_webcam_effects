@@ -76,13 +76,13 @@ def run_wasted_webcam(camera_opener, *, width=960, height=540, fps=30, session=N
         try:
             sound = VanishSound(WASTED_SOUND)
         except RuntimeError as error:
-            print(f'[WASTED] Audio non disponibile: {error}')
+            print(f'[WASTED] Audio not available: {error}')
         if sound is not None:
             resources.callback(sound.close)
         capture, pending, virtual = open_io(
             session, camera_opener, resources, width, height, fps,
-            'Non riesco ad avviare OBS Virtual Camera. Disattiva la sua '
-            'Virtual Camera in OBS e chiudi altre istanze del programma.')
+            'Cannot start OBS Virtual Camera. Stop its '
+            'Virtual Camera in OBS and close other instances of the program.')
         resources.callback(cv2.destroyAllWindows)
         cv2.namedWindow(title, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(title, width, height)
@@ -94,9 +94,9 @@ def run_wasted_webcam(camera_opener, *, width=960, height=540, fps=30, session=N
         started = time.monotonic()
         last_scan, last_stamp = float('-inf'), -1
         face_box, failures, fullscreen = None, 0, False
-        print('[WASTED] SPAZIO: avvia, L: lingua IT/ENG, R: annulla, M: flip, F: fullscreen, Q/ESC: esci. '
-              'Respawn automatico dopo circa 5 secondi. Clicca l\'anteprima per usare i tasti.')
-        print(f'[WEBCAM VIRTUALE] Attiva: {virtual.device}')
+        print('[WASTED] SPACE: start, L: language IT/ENG, R: cancel, M: flip, F: fullscreen, Q/ESC: quit. '
+              'Automatic respawn after about 5 seconds. Click the preview to use the keys.')
+        print(f'[VIRTUAL CAMERA] Active: {virtual.device}')
         while True:
             frame_started = time.perf_counter()
             if pending is not None:
@@ -106,7 +106,7 @@ def run_wasted_webcam(camera_opener, *, width=960, height=540, fps=30, session=N
             if not ok or frame is None or not frame.size:
                 failures += 1
                 if failures >= 30:
-                    raise RuntimeError('La webcam ha smesso di inviare fotogrammi per circa un secondo.')
+                    raise RuntimeError('The webcam stopped sending frames for about a second.')
                 time.sleep(.03)
                 continue
             failures = 0
@@ -133,7 +133,7 @@ def run_wasted_webcam(camera_opener, *, width=960, height=540, fps=30, session=N
                 display = cv2.flip(display, 1)
             virtual.send(display)
             preview = mirror.draw(display)
-            label = 'R: annulla / respawn automatico' if effect.running else 'SPAZIO: WASTED'
+            label = 'R: cancel / auto respawn' if effect.running else 'SPACE: WASTED'
             cv2.putText(preview, label, (max(3, width//60), max(13, height//18)),
                         cv2.FONT_HERSHEY_SIMPLEX, max(.25, min(.5, width/1400)),
                         (230, 235, 245), 1, cv2.LINE_AA)
@@ -149,7 +149,7 @@ def run_wasted_webcam(camera_opener, *, width=960, height=540, fps=30, session=N
                     try:
                         sound.play()
                     except RuntimeError as error:
-                        print(f'[WASTED] Audio non disponibile: {error}')
+                        print(f'[WASTED] Audio not available: {error}')
                         sound = None
             elif key == ord('r'):
                 effect.reset()

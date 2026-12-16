@@ -8,10 +8,10 @@ MAX_PROMPT_LENGTH = 1000
 
 def normalize_prompt(value):
     if not isinstance(value, str):
-        raise ValueError('Il prompt deve essere un testo.')
+        raise ValueError('The prompt must be text.')
     prompt = ' '.join(value.replace('\x00', '').split())
     if not prompt:
-        raise ValueError('Scrivi una descrizione prima di applicarla.')
+        raise ValueError('Write a description before applying it.')
     if len(prompt) > MAX_PROMPT_LENGTH:
-        raise ValueError(f'Usa al massimo {MAX_PROMPT_LENGTH} caratteri.')
+        raise ValueError(f'Use at most {MAX_PROMPT_LENGTH} characters.')
     return prompt

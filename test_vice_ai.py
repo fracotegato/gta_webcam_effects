@@ -152,13 +152,13 @@ class TransitionTests(unittest.TestCase):
         effect, job = self.make_effect()
         frame = source_frame()
         effect.capture(frame, 0)
-        job.take_result.return_value = EditResult(error='Quota raggiunta')
+        job.take_result.return_value = EditResult(error='Quota reached')
         np.testing.assert_array_equal(effect.render(frame, None, 1), frame)
         self.assertEqual(effect.phase, 'error')
         self.assertIn('Quota', effect.status(1))
         job.start.return_value = False
         self.assertFalse(effect.capture(frame, 2))
-        self.assertIn('precedente', effect.status(2))
+        self.assertIn('previous', effect.status(2))
 
     def test_upload_keeps_camera_resolution_while_transition_fits_output(self):
         effect, job = self.make_effect()

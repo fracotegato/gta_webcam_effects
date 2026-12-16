@@ -31,7 +31,7 @@ class LocalStreamClient:
         python = self.root/'venv'/'Scripts'/'python.exe'
         worker = folder/'vice_local_worker.py'
         if not python.is_file() or not worker.is_file():
-            raise RuntimeError('Prima esegui SETUP_VICE_LOCALE.ps1 nella cartella gta_webcam_effects.')
+            raise RuntimeError('First run SETUP_VICE_LOCALE.ps1 in the gta_webcam_effects folder.')
         self.condition = Condition()
         self.pending = self.result = None
         self.closed = self.ready = False
@@ -58,17 +58,17 @@ class LocalStreamClient:
     def _read(self):
         line = self.process.stdout.readline(12*1024*1024+1)
         if not line or len(line) > 12*1024*1024:
-            raise RuntimeError('Worker locale terminato o risposta non valida.')
+            raise RuntimeError('Local worker terminated or invalid response.')
         message = json.loads(line)
         if message.get('type') == 'error':
-            raise RuntimeError(message.get('message', 'Errore del worker GPU.'))
+            raise RuntimeError(message.get('message', 'GPU worker error.'))
         return message
 
     def _run(self):
         try:
             ready = self._read()
             if ready.get('type') != 'ready':
-                raise RuntimeError('Avvio worker non valido.')
+                raise RuntimeError('Invalid worker startup.')
             with self.condition:
                 self.ready, self.info = True, ready
             while True:
@@ -85,7 +85,7 @@ class LocalStreamClient:
                                    interpolation=cv2.INTER_AREA)
                 ok, jpeg = cv2.imencode('.jpg', small, [cv2.IMWRITE_JPEG_QUALITY, 94])
                 if not ok:
-                    raise RuntimeError('Frame non valido.')
+                    raise RuntimeError('Invalid frame.')
                 packet = dict(type='frame', generation=generation, sequence=sequence,
                               strength=strength, prompt=prompt,
                               image=base64.b64encode(jpeg).decode('ascii'))
@@ -94,7 +94,7 @@ class LocalStreamClient:
                 message = self._read()
                 decoded = cv2.imdecode(np.frombuffer(base64.b64decode(message['image'], validate=True), np.uint8), cv2.IMREAD_COLOR)
                 if decoded is None or message.get('type') != 'frame':
-                    raise RuntimeError('Immagine dal worker non valida.')
+                    raise RuntimeError('Invalid image from the worker.')
                 result = LocalResult(decoded, message['generation'], message['sequence'],
                                      (time.monotonic()-captured)*1000, message['elapsed_ms'])
                 with self.condition:
@@ -103,7 +103,7 @@ class LocalStreamClient:
         except Exception:
             with self.condition:
                 if not self.closed:
-                    self.error = 'Errore GPU locale. Esegui il setup o controlla .vice-local/worker.log.'
+                    self.error = 'Local GPU error. Run the setup or check .vice-local/worker.log.'
 
     def submit(self, frame, generation, strength=2, prompt=DEFAULT_PROMPT):
         prompt = normalize_prompt(prompt)

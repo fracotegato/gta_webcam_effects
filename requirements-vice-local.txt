@@ -1,5 +1,5 @@
-# Installare solo con Python 3.10 nel virtualenv .vice-local/venv.
-# PyTorch/xformers vengono dall'indice ufficiale CUDA 11.8.
+# Install only with Python 3.10 in the .vice-local/venv virtualenv.
+# PyTorch/xformers come from the official CUDA 11.8 index.
 torch==2.1.2+cu118
 torchvision==0.16.2+cu118
 xformers==0.0.23.post1

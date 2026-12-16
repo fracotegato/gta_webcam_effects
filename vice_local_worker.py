@@ -39,23 +39,23 @@ try:
     send({'type': 'ready', **engine.info})
     for line in sys.stdin.buffer:
         if len(line) > 12*1024*1024:
-            raise RuntimeError('Frame locale troppo grande.')
+            raise RuntimeError('Local frame too large.')
         packet = json.loads(line)
         if packet.get('type') == 'stop':
             break
         image = cv2.imdecode(np.frombuffer(base64.b64decode(packet['image'], validate=True), np.uint8), cv2.IMREAD_COLOR)
         if image is None:
-            raise RuntimeError('Frame locale non valido.')
+            raise RuntimeError('Invalid local frame.')
         started = time.perf_counter()
         result = engine.infer(image, int(packet.get('strength', 2)),
                               prompt=packet.get('prompt', DEFAULT_PROMPT))
         elapsed_ms = (time.perf_counter()-started)*1000
         ok, jpeg = cv2.imencode('.jpg', result, [cv2.IMWRITE_JPEG_QUALITY, 94])
         if not ok:
-            raise RuntimeError('Output locale non valido.')
+            raise RuntimeError('Invalid local output.')
         send(dict(type='frame', generation=packet['generation'], sequence=packet['sequence'],
                   elapsed_ms=elapsed_ms, image=base64.b64encode(jpeg).decode('ascii')))
 except Exception:
     traceback.print_exc(file=sys.stderr)
-    send({'type': 'error', 'message': 'Worker GPU non disponibile. Controlla .vice-local/worker.log.'})
+    send({'type': 'error', 'message': 'GPU worker not available. Check .vice-local/worker.log.'})
     sys.exit(1)

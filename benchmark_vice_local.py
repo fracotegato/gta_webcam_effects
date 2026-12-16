@@ -23,7 +23,7 @@ from vice_local_engine import StreamEngine
 
 frame = cv2.imread(str(args.input))
 if frame is None:
-    raise RuntimeError('Input di benchmark non trovato.')
+    raise RuntimeError('Benchmark input not found.')
 cv2.setNumThreads(2)
 measurements, previews = [], []
 for width, height in ((512, 512), (512, 320)):

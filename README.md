@@ -1,294 +1,294 @@
 # GTA Webcam Effects
 
-Progetto autonomo separato da Webcam Memes. Avvio principale: **gta.py**.
-Non importa file da `webcam_memes` o `disappear/local_app`.
+Standalone project, separate from Webcam Memes. Main entry point: **gta.py**.
+It does not import files from `webcam_memes` or `disappear/local_app`.
 
-## Avvio rapido
+## Quick start
 
-Su questo PC usa **AVVIA_GTA.bat**, oppure apri PowerShell nella cartella
-del progetto ed esegui:
+On this PC use **AVVIA_GTA.bat**, or open PowerShell in the project folder
+and run:
 
 ```powershell
 .\.venv\Scripts\python.exe -B gta.py
 ```
 
-Il menu compare prima di aprire la telecamera:
+The menu appears before the camera is opened:
 
-| Tasto | Modalita |
+| Key | Mode |
 |---|---|
-| `1` | WASTED Webcam: replay rallentato, scritta WASTED, audio e respawn. |
-| `2` | WANTED Webcam: stelle, minimappa, scansione, foto WANTED e polizia. |
-| `3` | VICE MODE AI Webcam - in progress: singolo scatto trasformato tramite OpenAI. |
-| `4` | VICE Locale - GPU - in progress: video AI continuo con prompt libero. |
+| `1` | WASTED Webcam: slow-motion replay, WASTED caption, audio and respawn. |
+| `2` | WANTED Webcam: stars, minimap, scan, WANTED photo and police. |
+| `3` | VICE MODE AI Webcam - in progress: a single shot transformed through OpenAI. |
+| `4` | VICE Local - GPU - in progress: continuous AI video with a free prompt. |
 
-Puoi scegliere anche con il mouse. `Q` / `ESC` nel menu annullano l'avvio.
-Per avviare direttamente una modalita: `gta.py --mode wanted`
-(valori: `wasted`, `wanted`, `vice`, `vice_local`).
+You can also choose with the mouse. `Q` / `ESC` in the menu cancel the start.
+To start a mode directly: `gta.py --mode wanted`
+(values: `wasted`, `wanted`, `vice`, `vice_local`).
 
-## Installazione
+## Installation
 
-Windows, webcam e OBS Studio con OBS Virtual Camera sono necessari.
-Per ricreare l'ambiente principale con `uv` e Python 3.13:
+Windows, a webcam and OBS Studio with OBS Virtual Camera are required.
+To recreate the main environment with `uv` and Python 3.13:
 
 ```powershell
 .\SETUP_GTA.ps1
 ```
 
-Oppure crea un virtualenv Python 3.13 e installa `requirements.txt` con pip.
-Gli audio usano `pygame` se disponibile, altrimenti `ffplay` nel PATH.
-Sul computer corrente e disponibile ffplay. Il worker di VICE Locale usa
-un ambiente separato Python 3.10 in `.vice-local/`: questo runtime e i suoi
-modelli scaricati sono esclusi da Git. Per ricrearlo serve
-`SETUP_VICE_LOCALE.ps1`, che scarica le dipendenze e i modelli mancanti.
-Non installare le dipendenze GPU nell'ambiente principale.
+Or create a Python 3.13 virtualenv and install `requirements.txt` with pip.
+Audio uses `pygame` if available, otherwise `ffplay` on the PATH.
+On the current computer ffplay is available. The VICE Local worker uses
+a separate Python 3.10 environment in `.vice-local/`: this runtime and its
+downloaded models are excluded from Git. To recreate it, use
+`SETUP_VICE_LOCALE.ps1`, which downloads the missing dependencies and models.
+Do not install the GPU dependencies in the main environment.
 
-## Webcam virtuale e controlli
+## Virtual camera and controls
 
-Avvia prima GTA Webcam Effects e poi seleziona **OBS Virtual Camera** in
-Teams, Zoom, Discord o Meet. Non avviare contemporaneamente la Virtual Camera
-dall'interfaccia OBS: un solo processo alla volta puo gestirla.
+Start GTA Webcam Effects first, then select **OBS Virtual Camera** in
+Teams, Zoom, Discord or Meet. Do not start the Virtual Camera from the OBS
+interface at the same time: only one process at a time can control it.
 
-La richiesta alla webcam resta 1280x720 MJPEG; anteprima e uscita OBS sono
-960x540 con limite di 30 FPS. L'acquisizione conserva solo il frame recente,
-come nella versione precedente. Gli FPS effettivi dipendono da webcam ed effetto.
+The webcam request stays 1280x720 MJPEG; the preview and the OBS output are
+960x540 with a 30 FPS limit. Capture keeps only the most recent frame,
+as in the previous version. The actual FPS depends on the webcam and the effect.
 
-In tutte le modalita: `M` o il pulsante **Flip** specchiano la webcam,
-`F` cambia fullscreen, `Q` / `ESC` chiudono. `SPAZIO` e `R` controllano
-l'effetto come spiegato sotto. I pulsanti e i suggerimenti restano soltanto
-nell'anteprima; OBS riceve il video pulito. Per cambiare modalita riavvia gta.py.
+In all modes: `M` or the **Flip** button mirrors the webcam,
+`F` toggles fullscreen, `Q` / `ESC` quit. `SPACE` and `R` control
+the effect as explained below. Buttons and hints stay only in the
+preview; OBS receives the clean video. To change mode, restart gta.py.
 
-## Effetti
+## Effects
 
 ### WASTED Webcam
 
-Seleziona **WASTED Webcam**, oppure premi `1` nel menu. Premi **SPAZIO** con
-l'anteprima attiva: un impatto avvia un breve replay della webcam al 22% della
-velocita, zoom verso il volto, inclinazione cinematografica, bianco e nero,
-vignettatura e bande nere. Compare **WASTED** in rosso, con una frase ironica
-diversa a ogni attivazione. Dopo circa 5,25 secondi una breve transizione
-digitale **RESPAWN** riporta automaticamente al video dal vivo.
+Select **WASTED Webcam**, or press `1` in the menu. Press **SPACE** with
+the preview active: an impact starts a short replay of the webcam at 22% of
+the speed, with a zoom toward the face, cinematic tilt, black and white,
+vignetting and black bars. **WASTED** appears in red, with a different
+ironic phrase on each activation. After about 5.25 seconds a short digital
+**RESPAWN** transition automatically returns to the live video.
 
-Il pulsante **IT / ENG** in alto a destra nell'anteprima, oppure il tasto `L`,
-cambia la lingua delle frasi sotto **WASTED** tra italiano e inglese, anche
-durante una sequenza. La lingua iniziale e l'italiano; la scritta WASTED resta uguale.
+The **IT / ENG** button at the top right of the preview, or the `L` key,
+switches the language of the phrases under **WASTED** between Italian and English, even
+during a sequence. The initial language is Italian; the WASTED caption stays the same.
 
-`SPAZIO` durante una sequenza non la riavvia; `R` la annulla immediatamente.
-`M` cambia lo specchio (annullando l'eventuale sequenza attiva), `F` cambia
-il fullscreen e `Q` / `ESC` chiudono. Funziona anche su OBS Virtual Camera.
-Il flip specchia tutta la scena, comprese WASTED, le frasi e RESPAWN.
-I suggerimenti e il pulsante Flip sono visibili soltanto nell'anteprima.
-Se il volto non viene rilevato, lo zoom usa il centro dell'inquadratura.
+`SPACE` during a sequence does not restart it; `R` cancels it immediately.
+`M` toggles the mirror (cancelling any active sequence), `F` toggles
+fullscreen and `Q` / `ESC` quit. It also works on OBS Virtual Camera.
+The flip mirrors the whole scene, including WASTED, the phrases and RESPAWN.
+Hints and the Flip button are visible only in the preview.
+If the face is not detected, the zoom uses the center of the frame.
 
-Il replay conserva circa 0,8 secondi di fotogrammi ridotti esclusivamente
-in RAM; non registra file e libera le immagini al reset/respawn. Il volto
-viene analizzato su un worker separato, usando il modello gia incluso.
-L'audio `assets/wasted.mp3` accompagna l'impatto;
-se l'audio non e disponibile l'effetto visivo continua a funzionare.
-La grafica e generata localmente. Moduli: `wasted_effect.py`
-e `webcam_wasted.py`; i testi si personalizzano nelle liste `REASONS` (italiano)
-e `REASONS_EN` (inglese), mantenendo le traduzioni nello stesso ordine.
+The replay keeps about 0.8 seconds of downscaled frames exclusively
+in RAM; it does not record files and frees the images on reset/respawn. The face
+is analyzed on a separate worker, using the model already included.
+The audio `assets/wasted.mp3` accompanies the impact;
+if the audio is not available the visual effect keeps working.
+The graphics are generated locally. Modules: `wasted_effect.py`
+and `webcam_wasted.py`; the texts can be customized in the `REASONS` (Italian)
+and `REASONS_EN` (English) lists, keeping the translations in the same order.
 
 ### WANTED Webcam
 
-Seleziona **WANTED Webcam**, oppure premi `2`. La webcam resta dal vivo con
-cinque stelle bianche in alto a destra (`assets/whitestar.png`) e la mappa
-in basso a sinistra (`assets/map.png`), sempre presenti.
+Select **WANTED Webcam**, or press `2`. The webcam stays live with
+five white stars at the top right (`assets/whitestar.png`) and the map
+at the bottom left (`assets/map.png`), always present.
 
-**SPAZIO** avvia la modalita ricercato: le stelle passano istantaneamente dal
-bianco al giallo usando `assets/yellowstar.png`, una ogni 1,6 secondi.
-Ogni nuova stella gialla lampeggia per 2 secondi. Raggiunte le cinque stelle,
-lampeggiano tutte insieme, in modo sincronizzato, per 3 secondi; poi restano
-gialle fisse. Alla quinta
-stella (circa 8 secondi) parte una scansione della persona di circa un secondo.
-Viene acquisito un fotogramma in RAM e il volto piu recentemente rilevato
-compare ritagliato in un riquadro quadrato a destra. L'intero riquadro
-(foto, bordo, sfondo e scritta) esegue uno zoom-in/zoom-out continuo e
-morbido, con un ciclo di circa 1,8 secondi e ampiezza dell'8%, mantenendo
-fisso il proprio centro. La scritta **WANTED** lampeggia sotto la foto;
-bagliori rossi e blu si muovono tra angoli e bordi della schermata.
+**SPACE** starts the wanted mode: the stars switch instantly from
+white to yellow using `assets/yellowstar.png`, one every 1.6 seconds.
+Each new yellow star blinks for 2 seconds. Once all five stars are reached,
+they all blink together, in sync, for 3 seconds; then they stay
+solid yellow. At the fifth
+star (about 8 seconds) a scan of the person starts, lasting about a second.
+A frame is captured in RAM and the most recently detected face
+appears cropped in a square box on the right. The whole box
+(photo, border, background and caption) performs a continuous, smooth
+zoom-in/zoom-out, with a cycle of about 1.8 seconds and an amplitude of 8%, keeping
+its own center fixed. The **WANTED** caption blinks under the photo;
+red and blue glows move between the corners and edges of the screen.
 
-La foto resta fissa mentre la webcam continua a muoversi. Non viene salvata
-su disco. Se manca un rilevamento del volto, viene usata l'ultima posizione
-nota oppure un ritaglio centrale. `assets/gtapolice.mp3` parte soltanto quando
-tutte e cinque le stelle sono gialle (circa 8 secondi dopo **SPAZIO**) e viene
-riprodotto in loop fino alla disattivazione della modalita, a `R` o all'uscita.
-Premi di nuovo **SPAZIO**, oppure `R`, per
-azzerare la ricerca, cancellare la foto e tornare alle cinque stelle bianche.
-Stelle e mappa restano visibili; il pulsante Flip o il tasto `M` specchiano
-tutta la scena, comprese scritte, stelle, mappa e foto WANTED, sia
-nell'anteprima sia su OBS Virtual Camera. Modulo: `wanted_effect.py`.
+The photo stays fixed while the webcam keeps moving. It is not saved
+to disk. If a face detection is missing, the last known position
+or a center crop is used. `assets/gtapolice.mp3` starts only when
+all five stars are yellow (about 8 seconds after **SPACE**) and plays
+in a loop until the mode is turned off, `R` is pressed or the app quits.
+Press **SPACE** again, or `R`, to
+reset the search, delete the photo and return to the five white stars.
+Stars and map stay visible; the Flip button or the `M` key mirror
+the whole scene, including captions, stars, map and WANTED photo, both in
+the preview and on OBS Virtual Camera. Module: `wanted_effect.py`.
 
 ### VICE MODE AI Webcam
 
-Seleziona **VICE MODE AI Webcam - in progress**, oppure premi `3`. **SPAZIO** scatta una
-foto alla risoluzione acquisita dalla camera e la invia direttamente all'API
-immagini OpenAI. Il prompt richiede
-un'illustrazione curata in stile artwork/loading screen GTA, mantenendo volto,
-capelli, espressione, vestiti, posa, proporzioni e posizione nella foto.
+Select **VICE MODE AI Webcam - in progress**, or press `3`. **SPACE** takes a
+photo at the resolution captured by the camera and sends it directly to the OpenAI
+images API. The prompt asks for
+a polished illustration in the style of GTA artwork/loading screens, preserving face,
+hair, expression, clothes, pose, proportions and position in the photo.
 
-Durante la generazione la webcam continua a funzionare; nell'anteprima viene
-mostrato il tempo di attesa. Quando l'immagine arriva, una dissolvenza di circa
-2 secondi passa dallo scatto originale alla versione generata. Il risultato
-resta una **fotografia illustrata**, non un filtro video in tempo reale.
-Compare anche su OBS Virtual Camera, senza scritte di avanzamento sul video.
+While generating, the webcam keeps working; the preview
+shows the waiting time. When the image arrives, a dissolve of about
+2 seconds goes from the original shot to the generated version. The result
+stays an **illustrated photograph**, not a real-time video filter.
+It also appears on OBS Virtual Camera, with no progress captions on the video.
 
-`SPAZIO` mentre si attende non invia altre richieste. A risultato pronto,
-`SPAZIO` scatta una nuova foto. **R** torna subito alla webcam e scarta il
-risultato di eventuali richieste precedenti; `M` cambia lo specchio e azzera
-la trasformazione, `F` cambia fullscreen e `Q` / `ESC` chiudono.
-Annullare la visualizzazione non annulla una generazione gia ricevuta dal
-server: il risultato viene ignorato e si attende la conclusione della richiesta
-prima di inviarne un'altra. Ogni nuovo scatto inviato usa il tuo account API.
+`SPACE` while waiting does not send further requests. When the result is ready,
+`SPACE` takes a new photo. **R** returns to the webcam immediately and discards the
+result of any previous requests; `M` toggles the mirror and resets
+the transformation, `F` toggles fullscreen and `Q` / `ESC` quit.
+Cancelling the display does not cancel a generation already received by the
+server: the result is ignored and the app waits for the request to finish
+before sending another one. Each new shot sent uses your API account.
 
-La chiave viene letta da **OPENAI_API_KEY** nell'ambiente. In alternativa,
-copia `.env.example` in `.env` nella cartella dell'app e inseriscila li.
-Se non e configurata, all'avvio della modalita compare un campo mascherato:
-la chiave inserita resta in memoria per la sessione. `.env` e escluso da Git.
-Non inserire la chiave nei file Python. Le impostazioni opzionali sono
-`OPENAI_IMAGE_MODEL` (default `gpt-image-2`) e `OPENAI_IMAGE_QUALITY`
-(default `high`; possibili `low`, `medium`, `high`, `auto`). L'output richiesto
-e `1536x864`. Non vengono eseguiti tentativi automatici a pagamento.
+The key is read from **OPENAI_API_KEY** in the environment. Alternatively,
+copy `.env.example` to `.env` in the app folder and enter it there.
+If it is not configured, a masked field appears when the mode starts:
+the key entered stays in memory for the session. `.env` is excluded from Git.
+Do not put the key in the Python files. The optional settings are
+`OPENAI_IMAGE_MODEL` (default `gpt-image-2`) and `OPENAI_IMAGE_QUALITY`
+(default `high`; possible values `low`, `medium`, `high`, `auto`). The requested output
+is `1536x864`. No automatic paid retries are performed.
 
-Serve Internet e un progetto OpenAI abilitato alla generazione immagini, con
-credito/limiti sufficienti. Errori di chiave, rete, permessi o quota appaiono
-nell'anteprima. Modifiche a chiave, modello o qualita richiedono il riavvio
-dell'app. Foto e risultato restano in RAM per la durata della richiesta e
-dell'effetto, e non vengono salvati automaticamente.
-La richiesta usa [l'endpoint ufficiale Images Edit](https://developers.openai.com/api/reference/resources/images/methods/edit).
-Moduli: `vice_openai.py`, `vice_ai_effect.py`, `webcam_vice_ai.py`.
+It needs Internet and an OpenAI project enabled for image generation, with
+enough credit/limits. Key, network, permission or quota errors appear
+in the preview. Changes to the key, model or quality require restarting
+the app. The photo and the result stay in RAM for the duration of the request and
+of the effect, and are not saved automatically.
+The request uses [the official Images Edit endpoint](https://developers.openai.com/api/reference/resources/images/methods/edit).
+Modules: `vice_openai.py`, `vice_ai_effect.py`, `webcam_vice_ai.py`.
 
-Entrambe le modalita usano `M` per lo specchio, `F` per il fullscreen,
-`Q` / `ESC` per uscire. Tasti e pulsanti richiedono l'anteprima attiva.
-Il risultato viene pubblicato anche sulla webcam virtuale; i suggerimenti
-dei comandi compaiono solo nell'anteprima. WANTED analizza il volto localmente
-su un worker separato. VICE AI non carica i modelli MediaPipe: genera una
-singola immagine online solo dopo lo scatto richiesto dall'utente.
-Moduli: `webcam_neon.py`, `gta_webcam_effects.py`, `neon_scene.py`.
+Both modes use `M` for the mirror, `F` for fullscreen,
+`Q` / `ESC` to quit. Keys and buttons require the preview to be active.
+The result is also published to the virtual camera; the command hints
+appear only in the preview. WANTED analyzes the face locally
+on a separate worker. VICE AI does not load the MediaPipe models: it generates a
+single image online only after the shot requested by the user.
+Modules: `webcam_neon.py`, `gta_webcam_effects.py`, `neon_scene.py`.
 
-### VICE Locale - GPU (sperimentale)
+### VICE Local - GPU (experimental)
 
-La selezione **4** trasforma continuamente i nuovi fotogrammi sulla GPU,
-usando StreamDiffusion, SD-Turbo e Tiny Autoencoder. La webcam resta live.
-Il worker AI usa un ambiente Python 3.10 separato in `.vice-local/`, senza
-modificare le dipendenze delle altre modalita. Sono richiesti Windows x64,
-una GPU NVIDIA CUDA con memoria sufficiente e driver compatibili. La prova
-locale e stata eseguita su **RTX 4070 SUPER da 12 GB** con xformers;
-TensorRT non e utilizzato.
+Selection **4** continuously transforms new frames on the GPU,
+using StreamDiffusion, SD-Turbo and Tiny Autoencoder. The webcam stays live.
+The AI worker uses a separate Python 3.10 environment in `.vice-local/`, without
+changing the dependencies of the other modes. Windows x64,
+an NVIDIA CUDA GPU with enough memory and compatible drivers are required. The local
+test was run on an **RTX 4070 SUPER with 12 GB** with xformers;
+TensorRT is not used.
 
-Su questo computer il runtime e gia installato. Per ripetere l'installazione,
-servono `uv`, `git`, Internet e diversi GB liberi. Apri PowerShell nella
-cartella dell'app ed esegui:
+On this computer the runtime is already installed. To repeat the installation,
+you need `uv`, `git`, Internet and several GB free. Open PowerShell in the
+app folder and run:
 
 ```powershell
 .\SETUP_VICE_LOCALE.ps1
 ```
 
-Lo script installa Python e librerie solo in `.vice-local/`, scarica i
-modelli pubblici da Hugging Face e misura le prestazioni con un'immagine
-gia presente nel progetto. La cartella e esclusa da Git. Il setup e l'unico
-passaggio che scarica modelli: durante l'uso il worker li carica dalla cache
-locale in modalita offline. Non richiede una chiave OpenAI e non invia foto
-o video a un servizio online.
+The script installs Python and libraries only in `.vice-local/`, downloads the
+public models from Hugging Face and measures performance with an image
+already present in the project. The folder is excluded from Git. The setup is the only
+step that downloads models: during use the worker loads them from the local cache
+in offline mode. It does not require an OpenAI key and does not send photos
+or video to an online service.
 
-Avvia `gta.py` come al solito, scegli **4 - VICE Locale - GPU** e attendi
-il caricamento iniziale del modello. Nel frattempo l'anteprima resta live.
+Start `gta.py` as usual, choose **4 - VICE Local - GPU** and wait for
+the initial model loading. Meanwhile the preview stays live.
 
-Si apre anche il pannello **Cosa vuoi diventare?**: scrivi nel campo di testo
-lo stile, il personaggio o l'ambiente che vuoi ottenere. Il prompt iniziale
-e quello GTA; il testo personalizzato lo sostituisce completamente.
-Per esempio: `A cyberpunk portrait with neon lights`, `A watercolor painting`
-oppure `A comic book superhero with bold black outlines`.
+The **What do you want to become?** panel also opens: write in the text field
+the style, character or setting you want to get. The initial prompt
+is the GTA one; the custom text replaces it completely.
+For example: `A cyberpunk portrait with neon lights`, `A watercolor painting`
+or `A comic book superhero with bold black outlines`.
 
-Il testo viene applicato automaticamente dopo circa **0,65 secondi senza
-digitare**. Puoi anche premere **Invio** o **Applica** per inviarlo subito;
-**Shift+Invio** inserisce una nuova riga. Usa **Avvia effetto** nel pannello
-oppure SPAZIO nell'anteprima per avviare la trasformazione. Puoi continuare
-a riscrivere il prompt mentre il video e attivo, senza riavviare l'app o
-ricaricare il modello. Il pulsante **Ripristina GTA** ripristina la descrizione
-iniziale. Il pannello include anche il selettore dell'intensita.
+The text is applied automatically after about **0.65 seconds without
+typing**. You can also press **Enter** or **Apply** to send it immediately;
+**Shift+Enter** inserts a new line. Use **Start effect** in the panel
+or SPACE in the preview to start the transformation. You can keep
+rewriting the prompt while the video is active, without restarting the app or
+reloading the model. The **Restore GTA** button restores the initial
+description. The panel also includes the strength selector.
 
-I prompt vuoti o oltre 1000 caratteri non vengono applicati: resta valido
-l'ultimo testo accettato. Preferisci descrizioni brevi in inglese, perche
-il modello ha un contesto testuale limitato. Il modello interpreta la
-descrizione e la combina con la webcam; la corrispondenza esatta dipende
-dall'immagine, dal testo e dall'intensita scelta. Non e un assistente di chat.
-Testo e impostazioni restano solo nella sessione. Se chiudi il pannello,
-il video continua: premi **P nell'anteprima** per riaprirlo.
+Prompts that are empty or longer than 1000 characters are not applied: the
+last accepted text stays valid. Prefer short descriptions in English, because
+the model has a limited text context. The model interprets the
+description and combines it with the webcam; the exact match depends on
+the image, the text and the chosen strength. It is not a chat assistant.
+Text and settings stay only in the session. If you close the panel,
+the video continues: press **P in the preview** to reopen it.
 
-| Tasto | Azione |
+| Key | Action |
 |---|---|
-| `SPAZIO` | Attiva/disattiva la trasformazione continua, con ingresso graduale. |
-| `1` / `2` / `3` | Intensita leggera / media / forte; inizialmente media. |
-| `P` | Riapre il pannello per modificare il prompt. |
-| `R` | Disattiva e scarta i risultati in corso. |
-| `M` | Specchio ON/OFF. |
+| `SPACE` | Turns the continuous transformation on/off, with a gradual fade-in. |
+| `1` / `2` / `3` | Light / medium / strong strength; medium initially. |
+| `P` | Reopens the panel to edit the prompt. |
+| `R` | Turns off and discards in-progress results. |
+| `M` | Mirror ON/OFF. |
 | `F` | Fullscreen ON/OFF. |
-| `Q` / `ESC` | Esce e libera il processo GPU, webcam e OBS. |
+| `Q` / `ESC` | Quits and frees the GPU process, webcam and OBS. |
 
-La generazione interna e `512x320`; l'immagine viene adattata mantenendo
-l'inquadratura e inviata a OBS nella risoluzione video configurata. Camera
-e AI lavorano separatamente: viene conservato solo l'ultimo frame in attesa,
-senza accumulare una coda di fotogrammi vecchi. I comandi e i tempi compaiono
-solo nell'anteprima locale. Un errore GPU ripristina il video originale;
-i dettagli tecnici sono in `.vice-local/worker.log`.
+The internal generation is `512x320`; the image is fitted while keeping
+the framing and sent to OBS at the configured video resolution. Camera
+and AI work separately: only the latest waiting frame is kept,
+without accumulating a queue of old frames. Commands and timings appear
+only in the local preview. A GPU error restores the original video;
+the technical details are in `.vice-local/worker.log`.
 
-La verifica del 17 novembre 2026 ha misurato circa **17 frame AI/s** e
-**73 ms di latenza mediana** nel collegamento completo con il Python
-dell'app e un'immagine di test in movimento. L'inferenza GPU richiedeva circa
-49 ms. Sono misure di laboratorio, non una garanzia per ogni webcam o con
-altri programmi sulla GPU. L'uscita video puo aggiornarsi piu spesso dei
-risultati AI disponibili.
+The check on 17 November 2026 measured about **17 AI frames/s** and
+**73 ms median latency** in the full pipeline with the app's Python
+and a moving test image. GPU inference took about
+49 ms. These are lab measurements, not a guarantee for every webcam or with
+other programs on the GPU. The video output can update more often than the
+AI results available.
 
-Questa prova privilegia il movimento e il basso ritardo: il risultato puo
-ammorbidire o alterare il volto e sfarfallare tra frame. La fedelta al volto
-e lo stile GTA richiedono ancora affinamento; non raggiunge la qualita dello
-scatto elaborato da OpenAI. Prova le tre intensita per confrontare stabilita
-e trasformazione. La precedente modalita **3 - VICE MODE AI Webcam** resta
-disponibile per la trasformazione di una singola foto.
+This test favors motion and low delay: the result can
+soften or alter the face and flicker between frames. Face fidelity
+and the GTA style still need refinement; it does not reach the quality of the
+shot processed by OpenAI. Try the three strengths to compare stability
+and transformation. The previous mode **3 - VICE MODE AI Webcam** remains
+available for transforming a single photo.
 
-Riferimenti: [StreamDiffusion](https://github.com/cumulo-autumn/StreamDiffusion),
+References: [StreamDiffusion](https://github.com/cumulo-autumn/StreamDiffusion),
 [SD-Turbo](https://huggingface.co/stabilityai/sd-turbo),
 [Tiny Autoencoder](https://huggingface.co/madebyollin/taesd).
-Moduli: `vice_local_engine.py`, `vice_local_worker.py`, `vice_local_client.py`,
+Modules: `vice_local_engine.py`, `vice_local_worker.py`, `vice_local_client.py`,
 `vice_local_settings.py`, `vice_prompt_panel.py`, `webcam_vice_local.py`.
-Il campo prompt aggiorna gli embedding testuali con `update_prompt`, come
-nella [demo realtime img2img](https://github.com/cumulo-autumn/StreamDiffusion/tree/main/demo/realtime-img2img),
-sul worker GPU separato; i risultati del prompt precedente vengono scartati.
-I controlli del pannello non compaiono nel video OBS.
-Dipendenze isolate in `requirements-vice-local.txt`.
+The prompt field updates the text embeddings with `update_prompt`, as in
+the [realtime img2img demo](https://github.com/cumulo-autumn/StreamDiffusion/tree/main/demo/realtime-img2img),
+on the separate GPU worker; results from the previous prompt are discarded.
+The panel controls do not appear in the OBS video.
+Isolated dependencies in `requirements-vice-local.txt`.
 
 
-## File e risorse
+## Files and resources
 
-`gta.py` e l'avvio principale; `gta_menu.py`, `gta_camera.py` e
-`gta_tracking.py` gestiscono menu, acquisizione e analisi locale del volto.
-I moduli degli effetti mantengono il funzionamento precedente.
+`gta.py` is the main entry point; `gta_menu.py`, `gta_camera.py` and
+`gta_tracking.py` handle the menu, capture and local face analysis.
+The effect modules keep the previous behavior.
 
-- `assets/`: stelle, mappa, audio WASTED e polizia, risorse VICE.
-- `assets/gta6wallps/`: intera cartella di wallpaper trasferita dal progetto originale.
-- `assets/benchmark_input.jpg`: immagine condivisa usata solo per il benchmark.
-- `face_landmarker.task` e `models/`: copie locali dei modelli necessari.
-- `.env`: configurazione OpenAI personale trasferita, esclusa da Git.
-- `.venv/`: ambiente dell'app, escluso da Git.
-- `.vice-local/`: Python, librerie GPU e cache dei modelli, esclusi da Git.
+- `assets/`: stars, map, WASTED and police audio, VICE resources.
+- `assets/gta6wallps/`: the whole wallpaper folder transferred from the original project.
+- `assets/benchmark_input.jpg`: shared image used only for the benchmark.
+- `face_landmarker.task` and `models/`: local copies of the required models.
+- `.env`: personal OpenAI configuration, transferred, excluded from Git.
+- `.venv/`: the app environment, excluded from Git.
+- `.vice-local/`: Python, GPU libraries and model cache, excluded from Git.
 
-I percorsi delle risorse dipendono dalla cartella degli script, non dalla
-directory di lavoro. Le componenti condivise sono copie autonome; non occorre
-avviare Webcam Memes o altri progetti.
+Resource paths depend on the scripts' folder, not on the working
+directory. The shared components are standalone copies; there is no need to
+start Webcam Memes or other projects.
 
 ## Privacy
 
-WASTED, WANTED e VICE Locale elaborano i fotogrammi localmente. VICE MODE AI
-invia a OpenAI una singola foto soltanto dopo SPAZIO, usando la chiave
-configurata. La webcam continua non viene inviata all'API. Foto e risultati
-non vengono salvati automaticamente. Le app che ricevono OBS Virtual Camera
-possono applicare proprie condizioni e politiche al video.
+WASTED, WANTED and VICE Local process the frames locally. VICE MODE AI
+sends OpenAI a single photo only after SPACE, using the configured
+key. The continuous webcam is not sent to the API. Photos and results
+are not saved automatically. Apps that receive OBS Virtual Camera
+may apply their own terms and policies to the video.
 
-## Verifica
+## Verification
 
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -v
 ```
 
-I test automatici non attivano la webcam, non riproducono audio e non usano
-crediti API. I benchmark GPU sono separati dai test.
+The automated tests do not activate the webcam, do not play audio and do not use
+API credits. GPU benchmarks are separate from the tests.

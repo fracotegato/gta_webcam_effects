@@ -3,17 +3,17 @@ import cv2
 import numpy as np
 
 EFFECTS = (
-    ('wasted', 'WASTED Webcam', 'SPAZIO: slow motion, WASTED e respawn'),
-    ('wanted', 'WANTED Webcam', 'SPAZIO: stelle, mappa, scansione e foto WANTED'),
-    ('vice', 'VICE MODE AI Webcam - in progress', 'SPAZIO: foto GTA con la tua API key OpenAI'),
-    ('vice_local', 'VICE Locale - GPU - in progress', 'Prompt libero: scrivi come trasformare la webcam'),
+    ('wasted', 'WASTED Webcam', 'SPACE: slow motion, WASTED and respawn'),
+    ('wanted', 'WANTED Webcam', 'SPACE: stars, map, scan and WANTED photo'),
+    ('vice', 'VICE MODE AI Webcam - in progress', 'SPACE: GTA photo with your OpenAI API key'),
+    ('vice_local', 'VICE Local - GPU - in progress', 'Free prompt: write how to transform the webcam'),
 )
 MENU_ROW_STEP = 108
 MENU_CARD_HEIGHT = 88
 
 def choose_effect():
     """Select before opening any camera, detector or audio device."""
-    title = "GTA Webcam - Scegli effetto"
+    title = "GTA Webcam - Choose effect"
     selected = [None]
     menu_height = 146 + len(EFFECTS)*MENU_ROW_STEP
     image = np.full((menu_height,720,3),(26,29,34),np.uint8)
@@ -28,7 +28,7 @@ def choose_effect():
         cv2.putText(image,detail,(75,top+43),
                     cv2.FONT_HERSHEY_SIMPLEX,.43,(179,195,201),1,cv2.LINE_AA)
     keys = ', '.join(str(index+1) for index in range(len(EFFECTS)))
-    cv2.putText(image,f"Clicca una voce o premi {keys}.  Q / ESC: esci.",(50,menu_height-20),
+    cv2.putText(image,f"Click an entry or press {keys}.  Q / ESC: quit.",(50,menu_height-20),
                 cv2.FONT_HERSHEY_SIMPLEX,.50,(179,195,201),1,cv2.LINE_AA)
 
     def on_mouse(event,x,y,flags,userdata):

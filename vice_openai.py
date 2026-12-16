@@ -61,13 +61,13 @@ class ImageConfig:
             return env.get(name, values.get(name, default)).strip()
         key = get('OPENAI_API_KEY')
         if not key:
-            raise ViceAPIError('Imposta OPENAI_API_KEY oppure inserisci la chiave nella finestra iniziale.')
+            raise ViceAPIError('Set OPENAI_API_KEY or enter the key in the initial window.')
         quality = get('OPENAI_IMAGE_QUALITY', 'high')
         if quality not in ('low', 'medium', 'high', 'auto'):
-            raise ViceAPIError('OPENAI_IMAGE_QUALITY deve essere low, medium, high oppure auto.')
+            raise ViceAPIError('OPENAI_IMAGE_QUALITY must be low, medium, high or auto.')
         model = get('OPENAI_IMAGE_MODEL', 'gpt-image-2')
         if not model or '\n' in key or '\r' in key:
-            raise ViceAPIError('Configurazione OpenAI non valida.')
+            raise ViceAPIError('Invalid OpenAI configuration.')
         return cls(key, model=model, quality=quality)
 
 
@@ -84,7 +84,7 @@ class OpenAIImageEditor:
     def edit(self, frame):
         ok, encoded = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 94])
         if not ok:
-            raise ViceAPIError('Impossibile preparare la foto della webcam.')
+            raise ViceAPIError('Unable to prepare the webcam photo.')
         boundary = 'vice-'+uuid.uuid4().hex
         parts = []
         fields = dict(model=self.config.model, prompt=PROMPT, n='1',
@@ -104,18 +104,18 @@ class OpenAIImageEditor:
                 payload = response.read(40*1024*1024+1)
         except urllib.error.HTTPError as error:
             # Never surface raw server messages, request headers or credentials.
-            messages = {401: 'Chiave OpenAI non valida.', 403: 'Accesso al modello immagini non abilitato.',
-                        429: 'Quota o limite OpenAI raggiunto. Verifica credito e limiti API.',
-                        400: 'Richiesta immagini rifiutata. Verifica modello, permessi e contenuto della foto.'}
+            messages = {401: 'Invalid OpenAI key.', 403: 'Access to the image model is not enabled.',
+                        429: 'OpenAI quota or limit reached. Check credit and API limits.',
+                        400: 'Image request rejected. Check the model, permissions and photo content.'}
             code = error.code
             error.close()
-            raise ViceAPIError(messages.get(code, f'Errore OpenAI ({code}). Riprova con un nuovo scatto.')) from None
+            raise ViceAPIError(messages.get(code, f'OpenAI error ({code}). Try again with a new shot.')) from None
         except (TimeoutError, socket.timeout):
-            raise ViceAPIError('La generazione ha superato il tempo di attesa. Puoi riprovare.') from None
+            raise ViceAPIError('Generation timed out. You can try again.') from None
         except (urllib.error.URLError, OSError):
-            raise ViceAPIError('Connessione a OpenAI non riuscita. Controlla la rete e riprova.') from None
+            raise ViceAPIError('Connection to OpenAI failed. Check the network and try again.') from None
         if len(payload) > 40*1024*1024:
-            raise ViceAPIError('Risposta immagine troppo grande.')
+            raise ViceAPIError('Image response too large.')
         try:
             data = json.loads(payload)
             image = base64.b64decode(data['data'][0]['b64_json'], validate=True)
@@ -123,7 +123,7 @@ class OpenAIImageEditor:
             if decoded is None or decoded.size == 0:
                 raise ValueError('empty image')
         except (KeyError, IndexError, TypeError, ValueError):
-            raise ViceAPIError('OpenAI non ha restituito un\'immagine valida.') from None
+            raise ViceAPIError('OpenAI did not return a valid image.') from None
         return decoded
 
 
@@ -166,7 +166,7 @@ class ImageEditJob:
         except ViceAPIError as error:
             result = EditResult(error=str(error))
         except Exception:
-            result = EditResult(error='Generazione non riuscita. Riprova con un nuovo scatto.')
+            result = EditResult(error='Generation failed. Try again with a new shot.')
         with self.lock:
             if not self.closed and generation == self.generation:
                 self.result = result

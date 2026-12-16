@@ -21,10 +21,10 @@ CARD_ZOOM_AMOUNT = .08
 def load_sprite(path, width, height):
     source = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
     if source is None or source.ndim != 3 or source.shape[2] != 4:
-        raise RuntimeError(f'Asset WANTED PNG trasparente mancante: {path}')
+        raise RuntimeError(f'Transparent WANTED PNG asset missing: {path}')
     visible = (source[:, :, 3] > 16).astype(np.uint8)
     if not visible.any():
-        raise RuntimeError(f'Asset WANTED vuoto: {path}')
+        raise RuntimeError(f'WANTED asset is empty: {path}')
     x, y, w, h = cv2.boundingRect(visible)
     source = source[y:y+h, x:x+w]
     alpha = source[:, :, 3:4].astype(np.float32)/255
@@ -60,7 +60,7 @@ class WantedEffect:
                            (self.map_x, self.map_y, self.map_x+map_size, self.map_y+map_size))
         self.panel_size = max(16, round(min(width*.33, height*.52)))
         self.title = label('WANTED', self.panel_size*.96, width*.065, (244, 75, 78), True)
-        self.scanning = label('SCANSIONE IN CORSO', width*.44, width*.030, (139, 247, 192))
+        self.scanning = label('SCANNING', width*.44, width*.030, (139, 247, 192))
         self._prepare_lights()
         self.reset()
 
