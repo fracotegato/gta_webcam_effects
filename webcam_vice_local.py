@@ -6,6 +6,7 @@ import cv2
 import pyvirtualcam
 
 from neon_scene import ease
+from mode_switch import open_io
 from preview_controls import MirrorControl
 from vice_local_client import LocalStreamClient
 from vice_local_settings import DEFAULT_PROMPT
@@ -13,21 +14,16 @@ from vice_prompt_panel import PromptPanel
 from video_pipeline import FramePacer, VideoStats
 
 
-def run_local_webcam(camera_opener, *, width=960, height=540, fps=30):
+def run_local_webcam(camera_opener, *, width=960, height=540, fps=30, session=None):
     title = 'VICE Locale - StreamDiffusion'
     with ExitStack() as resources:
         panel = PromptPanel()
         resources.callback(panel.close)
         client = LocalStreamClient()
         resources.callback(client.close)
-        capture, pending = camera_opener(0)
-        resources.callback(capture.release)
-        try:
-            virtual = pyvirtualcam.Camera(width=width, height=height, fps=fps,
-                fmt=pyvirtualcam.PixelFormat.BGR, backend='obs')
-        except Exception as error:
-            raise RuntimeError('OBS Virtual Camera non disponibile. Chiudi le altre istanze.') from error
-        resources.callback(virtual.close)
+        capture, pending, virtual = open_io(
+            session, camera_opener, resources, width, height, fps,
+            'OBS Virtual Camera non disponibile. Chiudi le altre istanze.')
         resources.callback(cv2.destroyAllWindows)
         cv2.namedWindow(title, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(title, width, height)
@@ -102,6 +98,8 @@ def run_local_webcam(camera_opener, *, width=960, height=540, fps=30):
             cv2.imshow(title, preview)
             key = cv2.waitKey(1)&0xFF
             if key in (ord('q'), 27) or cv2.getWindowProperty(title, cv2.WND_PROP_VISIBLE) < 1:
+                break
+            if session is not None and session.handle_key(key, 'vice_local'):
                 break
             if key in (ord(' '), ord('r')):
                 enabled = not enabled if key == ord(' ') else False

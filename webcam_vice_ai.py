@@ -5,6 +5,7 @@ import time
 import cv2
 import pyvirtualcam
 
+from mode_switch import open_io
 from preview_controls import MirrorControl
 from vice_ai_effect import ViceEffect
 from vice_openai import ImageConfig, ImageEditJob, OpenAIImageEditor, ViceAPIError
@@ -35,7 +36,7 @@ def load_config():
     return ImageConfig.load(environ={**os.environ, 'OPENAI_API_KEY': key.strip()})
 
 
-def run_vice_webcam(camera_opener, *, width=960, height=540, fps=30):
+def run_vice_webcam(camera_opener, *, width=960, height=540, fps=30, session=None):
     config = load_config()
     if config is None:
         return 0
@@ -44,15 +45,10 @@ def run_vice_webcam(camera_opener, *, width=960, height=540, fps=30):
         job = ImageEditJob(OpenAIImageEditor(config))
         resources.callback(job.close)
         effect = ViceEffect(width, height, job)
-        capture, pending = camera_opener(0)
-        resources.callback(capture.release)
-        try:
-            virtual = pyvirtualcam.Camera(width=width, height=height, fps=fps,
-                                          fmt=pyvirtualcam.PixelFormat.BGR, backend='obs')
-        except Exception as error:
-            raise RuntimeError('Non riesco ad avviare OBS Virtual Camera. Disattiva la sua '
-                               'Virtual Camera in OBS e chiudi altre istanze del programma.') from error
-        resources.callback(virtual.close)
+        capture, pending, virtual = open_io(
+            session, camera_opener, resources, width, height, fps,
+            'Non riesco ad avviare OBS Virtual Camera. Disattiva la sua '
+            'Virtual Camera in OBS e chiudi altre istanze del programma.')
         resources.callback(cv2.destroyAllWindows)
         cv2.namedWindow(title, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(title, width, height)
@@ -105,6 +101,8 @@ def run_vice_webcam(camera_opener, *, width=960, height=540, fps=30):
             cv2.imshow(title, preview)
             key = cv2.waitKey(1)&0xFF
             if key in (ord('q'), 27) or cv2.getWindowProperty(title, cv2.WND_PROP_VISIBLE) < 1:
+                break
+            if session is not None and session.handle_key(key, 'vice'):
                 break
             if key == ord(' '):
                 effect.capture(full_resolution, time.monotonic())

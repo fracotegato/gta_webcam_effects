@@ -196,6 +196,36 @@ class WastedRuntimeTests(unittest.TestCase):
         self.assertFalse(np.array_equal(sent[1], cv2.flip(frame, 1)))
         self.run_video([ord(' '), 0, ord('q')], play_error=True)
 
+    def test_switch_key_leaves_the_loop_keeping_camera_and_output_open(self):
+        from mode_switch import ModeSession
+        capture, virtual, analysis, sound = Mock(), Mock(), Mock(), Mock()
+        capture.read.return_value = (True, source_frame())
+        virtual.device = 'OBS Virtual Camera'
+        analysis.latest.return_value = AnalysisResult(1, ((.3, .2, .5, .6), 0, 0), 0)
+        session = ModeSession(('wasted', 'wanted'))
+        with ExitStack() as stack:
+            stack.enter_context(patch('builtins.print'))
+            stack.enter_context(patch.object(app, 'FramePacer'))
+            stack.enter_context(patch.object(app, 'create_face_analyzer', return_value=analysis))
+            stack.enter_context(patch.object(app, 'VanishSound', return_value=sound))
+            stack.enter_context(patch.object(app.time, 'monotonic', side_effect=count(0, .1).__next__))
+            stack.enter_context(patch('mode_switch.pyvirtualcam.Camera', return_value=virtual))
+            for name in ('namedWindow', 'resizeWindow', 'destroyAllWindows', 'setMouseCallback', 'imshow'):
+                stack.enter_context(patch.object(app.cv2, name))
+            stack.enter_context(patch.object(app.cv2, 'getWindowProperty', return_value=1))
+            stack.enter_context(patch.object(app.cv2, 'waitKey', side_effect=[0, ord('n'), ord('q')]))
+            opener = Mock(return_value=(capture, None))
+            self.assertEqual(app.run_wasted_webcam(opener, width=160, height=90, session=session), 0)
+        self.assertEqual(session.take_request(), 'wanted')
+        self.assertEqual(virtual.send.call_count, 2)  # left at the second frame, not at 'q'
+        analysis.close.assert_called_once()
+        sound.close.assert_called_once()
+        capture.release.assert_not_called()
+        virtual.close.assert_not_called()
+        session.close()
+        capture.release.assert_called_once()
+        virtual.close.assert_called_once()
+
     def test_virtual_camera_errors_release_camera_analyzer_and_sound(self):
         self.run_video([ord('q')], open_error=True)
         self.run_video([ord('q')], send_error=True)

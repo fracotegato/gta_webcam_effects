@@ -3,6 +3,7 @@ import argparse
 
 from gta_camera import open_camera, CAMERA_WIDTH, CAMERA_HEIGHT, VIRTUAL_CAMERA_FPS
 from gta_menu import choose_effect
+from mode_switch import ModeSession, available_modes
 from video_pipeline import configure_video_processing
 
 
@@ -13,19 +14,34 @@ def main(argv=None):
     args = parser.parse_args(argv)
     configure_video_processing()
     effect = args.mode or choose_effect()
+    if effect is None:
+        return 0
     options = dict(width=CAMERA_WIDTH, height=CAMERA_HEIGHT, fps=VIRTUAL_CAMERA_FPS)
+    # N / B / 1-9 inside an effect switch to another one without closing the camera
+    session = ModeSession(available_modes(effect))
+    code = 0
+    try:
+        while effect:
+            code = run_effect(effect, session, options)
+            effect = session.take_request()
+    finally:
+        session.close()
+    return code
+
+
+def run_effect(effect, session, options):
     if effect == 'wasted':
         from webcam_wasted import run_wasted_webcam
-        return run_wasted_webcam(open_camera, **options)
+        return run_wasted_webcam(open_camera, session=session, **options)
     if effect == 'wanted':
         from webcam_neon import run_neon_webcam
-        return run_neon_webcam('wanted', open_camera, **options)
+        return run_neon_webcam('wanted', open_camera, session=session, **options)
     if effect == 'vice':
         from webcam_vice_ai import run_vice_webcam
-        return run_vice_webcam(open_camera, **options)
+        return run_vice_webcam(open_camera, session=session, **options)
     if effect == 'vice_local':
         from webcam_vice_local import run_local_webcam
-        return run_local_webcam(open_camera, **options)
+        return run_local_webcam(open_camera, session=session, **options)
     return 0
 
 

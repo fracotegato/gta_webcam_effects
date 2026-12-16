@@ -6,6 +6,7 @@ import time
 import cv2
 import pyvirtualcam
 
+from mode_switch import open_io
 from preview_controls import MirrorControl
 from video_pipeline import LatestAnalysis, FramePacer, VideoStats, tracking_image
 from vanish_sound import VanishSound
@@ -65,7 +66,7 @@ def create_face_analyzer():
         raise
 
 
-def run_wasted_webcam(camera_opener, *, width=960, height=540, fps=30):
+def run_wasted_webcam(camera_opener, *, width=960, height=540, fps=30, session=None):
     title = 'WASTED Webcam'
     effect = WastedEffect(width, height)
     with ExitStack() as resources:
@@ -78,15 +79,10 @@ def run_wasted_webcam(camera_opener, *, width=960, height=540, fps=30):
             print(f'[WASTED] Audio non disponibile: {error}')
         if sound is not None:
             resources.callback(sound.close)
-        capture, pending = camera_opener(0)
-        resources.callback(capture.release)
-        try:
-            virtual = pyvirtualcam.Camera(width=width, height=height, fps=fps,
-                                          fmt=pyvirtualcam.PixelFormat.BGR, backend='obs')
-        except Exception as error:
-            raise RuntimeError('Non riesco ad avviare OBS Virtual Camera. Disattiva la sua '
-                               'Virtual Camera in OBS e chiudi altre istanze del programma.') from error
-        resources.callback(virtual.close)
+        capture, pending, virtual = open_io(
+            session, camera_opener, resources, width, height, fps,
+            'Non riesco ad avviare OBS Virtual Camera. Disattiva la sua '
+            'Virtual Camera in OBS e chiudi altre istanze del programma.')
         resources.callback(cv2.destroyAllWindows)
         cv2.namedWindow(title, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(title, width, height)
@@ -145,6 +141,8 @@ def run_wasted_webcam(camera_opener, *, width=960, height=540, fps=30):
             cv2.imshow(title, preview)
             key = cv2.waitKey(1)&0xFF
             if key in (ord('q'), 27) or cv2.getWindowProperty(title, cv2.WND_PROP_VISIBLE) < 1:
+                break
+            if session is not None and session.handle_key(key, 'wasted'):
                 break
             if key == ord(' ') and effect.trigger(time.monotonic(), face_box):
                 if sound is not None:
